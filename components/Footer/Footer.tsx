@@ -1,14 +1,25 @@
+import { ReactNode } from 'react';
 import css from './Footer.module.css';
 
-export default function Footer() {
+type FooterProps = {
+  children?: ReactNode;
+};
+
+export default function Footer({ children }: FooterProps) {
   return (
     <footer className={css.footer}>
       <div className={css.content}>
         <p>© {new Date().getFullYear()} NoteHub. All rights reserved.</p>
         <div className={css.wrap}>
-          <p>Developer: Svitlana Kostiuk </p>
-          <p>Contact us: <a href="mailto:student@notehub.app">svitlanakostiuk11@gmail.com</a></p>
+          <p>Developer: Svitlana Kostiuk</p>
+          <p>
+            Contact us:{' '}
+            <a href="mailto:student@notehub.app">
+              svitlanakostiuk11@gmail.com
+            </a>
+          </p>
         </div>
+        {children}
       </div>
     </footer>
   );

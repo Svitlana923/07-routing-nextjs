@@ -1,11 +1,13 @@
-import { QueryClient, dehydrate } from "@tanstack/react-query";
-import { HydrationBoundary } from "@tanstack/react-query";
-import NoteDetailsClient from "./NoteDetails.client";
+import { HydrationBoundary, dehydrate, QueryClient } from "@tanstack/react-query";
 import { fetchNoteById } from "@/lib/api";
+import NoteDetailsClient from "./NoteDetails.client";
 
-export default async function NoteDetailsPage(props: { params: Promise<{ id: string }> }) {
-  const { id } = await props.params;
+interface NotePageProps {
+  params: Promise<{ id: string }>;
+}
 
+export default async function NotePage({ params }: NotePageProps) {
+  const { id } = await params;
   const queryClient = new QueryClient();
 
   await queryClient.prefetchQuery({
@@ -13,8 +15,10 @@ export default async function NoteDetailsPage(props: { params: Promise<{ id: str
     queryFn: () => fetchNoteById(id),
   });
 
+  const dehydratedState = dehydrate(queryClient);
+
   return (
-    <HydrationBoundary state={dehydrate(queryClient)}>
+    <HydrationBoundary state={dehydratedState}>
       <NoteDetailsClient id={id} />
     </HydrationBoundary>
   );

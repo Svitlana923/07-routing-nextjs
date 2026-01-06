@@ -1,50 +1,45 @@
+
 import axios from "axios";
-import { Note } from "@/types/note";
+import type { NoteCreate, Note } from "../types/note";
 
-const TOKEN = process.env.NEXT_PUBLIC_NOTEHUB_TOKEN;
-const BASE_URL =
-  process.env.NEXT_PUBLIC_NOTEHUB_BASE_URL ||
-  "https://next-v1-notes-api.goit.study";
-
-const api = axios.create({
-  baseURL: BASE_URL,
-  headers: {
-    Authorization: `Bearer ${TOKEN}`,
-    "Content-Type": "application/json",
-  },
-});
-
-export interface FetchNotesResponse {
+export interface NoteResponse {
   notes: Note[];
   totalPages: number;
 }
 
-export async function fetchNotes(
-  search: string = "",
-  page: number = 1
-): Promise<FetchNotesResponse> {
-  const { data } = await api.get<FetchNotesResponse>("/notes", {
-    params: { search, page },
-  });
+const TOKEN = process.env.NEXT_PUBLIC_NOTEHUB_TOKEN;
 
+const api = axios.create({
+  baseURL: "https://notehub-public.goit.study/api/notes",
+  headers: {
+    Authorization: `Bearer ${TOKEN}`,
+  },
+});
+
+
+export async function fetchNotes(page = 1, perPage = 12, search = '', tag?:string): Promise<NoteResponse> {
+  const params: Record<string, string | number> = { page, perPage };
+  if (search.trim()) params.search = search.trim();
+  if(tag) params.tag = tag;
+  const { data } = await api.get<NoteResponse>("/", { params }); 
   return data;
 }
 
-export const fetchNoteById = async (id: string): Promise<Note> => {
-  const { data } = await api.get<Note>(`/notes/${id}`);
-  return data;
-};
 
-export const createNote = async (payload: {
-  title: string;
-  content: string;
-  tag: string;
-}): Promise<Note> => {
-  const { data } = await api.post<Note>("/notes", payload);
+export async function createNote(note: NoteCreate): Promise<Note> {
+  const { data } = await api.post<Note>("/", note);
   return data;
-};
+}
 
-export const deleteNote = async (id: string): Promise<Note> => {
-  const { data } = await api.delete<Note>(`/notes/${id}`);
+
+export async function deleteNote(id: string): Promise<Note> {
+  const { data } = await api.delete<Note>(`/${id}`);
   return data;
-};
+}
+
+
+export async function fetchNoteById(id: string): Promise<Note> {
+  if (!id) throw new Error("Note id is required");
+  const response = await api.get<Note>(`/${id}`);
+  return response.data;
+}

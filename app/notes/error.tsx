@@ -1,12 +1,15 @@
+"use client";
 
-'use client';
+interface ErrorProps {
+  error: Error;
+  reset: () => void;
+}
 
-import { useEffect } from 'react';
-
-export default function NotesError({ error }: { error: Error }) {
-  useEffect(() => {
-    console.error(error);
-  }, [error]);
-
-  return <p>Could not fetch the list of notes. {error.message}</p>;
+export default function ErrorComponent({ error, reset }: ErrorProps) {
+  return (
+    <div>
+     <p> Could not fetch the list of notes. {error.message}</p>
+     <button onClick={reset}>Try again</button>
+     </div>
+    );
 }
